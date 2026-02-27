@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AfyaCheck — Kenya Symptom Checker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --forest: #1a3a2a;
+            --moss:   #2d5a3d;
+            --sage:   #4a7c59;
+            --mint:   #7eb89a;
+            --cream:  #f5f0e8;
+            --warm:   #e8dcc8;
+            --earth:  #8b6f47;
+            --gold:   #d4a843;
+            --ink:    #1a1a18;
+            --mist:   #f9f6f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--mist);
+            color: var(--ink);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* HEADER */
+        header {
+            background: var(--forest);
+            padding: 0 48px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--moss);
+        }
+
+        .logo { display: flex; align-items: center; gap: 14px; }
+
+        .logo-mark {
+            width: 38px; height: 38px;
+            background: var(--gold);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+            transform: rotate(-5deg);
+            box-shadow: 3px 3px 0 var(--earth);
+        }
+
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem; font-weight: 700;
+            color: var(--cream); letter-spacing: -0.02em;
+        }
+
+        .logo-text span { color: var(--gold); }
+
+        .header-right { display: flex; align-items: center; gap: 20px; }
+
+        .live-indicator {
+            display: flex; align-items: center; gap: 7px;
+            font-size: 0.75rem; color: var(--mint);
+            font-family: 'DM Mono', monospace; letter-spacing: 0.05em;
+        }
+
+        .live-dot {
+            width: 8px; height: 8px;
+            background: #4ade80; border-radius: 50%;
+            animation: livePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(74,222,128,0.4); }
+            50%       { transform: scale(1.2); opacity: 0.8; box-shadow: 0 0 0 6px rgba(74,222,128,0); }
+        }
+
+        .stat-pill {
+            background: var(--moss); color: var(--mint);
+            padding: 5px 14px; border-radius: 20px;
+            font-size: 0.75rem; font-family: 'DM Mono', monospace;
+        }
+
+        /* HERO */
+        .hero {
+            background: var(--forest);
+            padding: 64px 48px 80px;
+            position: relative; overflow: hidden;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute; right: -80px; top: -80px;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(126,184,154,0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(212,168,67,0.15);
+            border: 1px solid rgba(212,168,67,0.3);
+            color: var(--gold);
+            padding: 5px 14px; border-radius: 4px;
+            font-size: 0.72rem; font-family: 'DM Mono', monospace;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.4rem, 5vw, 3.8rem);
+            font-weight: 900; color: var(--cream);
+            line-height: 1.1; letter-spacing: -0.03em;
+            max-width: 620px; margin-bottom: 20px;
+        }
+
+        .hero h1 em { font-style: italic; color: var(--gold); }
+
+        .hero p {
+            color: var(--mint); font-size: 1rem;
+            max-width: 480px; line-height: 1.7; font-weight: 300;
+        }
+
+        .hero-stats {
+            display: flex; gap: 40px;
+            margin-top: 40px; padding-top: 40px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .hero-stat-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem; font-weight: 700; color: var(--cream);
+        }
+
+        .hero-stat-label { font-size: 0.78rem; color: var(--mint); margin-top: 2px; font-weight: 300; }
+
+        /* DISCLAIMER */
+        .disclaimer {
+            background: rgba(212,168,67,0.08);
+            border-left: 3px solid var(--gold);
+            padding: 14px 20px; font-size: 0.8rem; color: #7a6a4a;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        /* MAIN LAYOUT */
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            min-height: calc(100vh - 72px - 260px);
+            position: relative; z-index: 1;
+        }
+
+        /* LEFT PANEL */
+        .left-panel { padding: 40px 48px; border-right: 1px solid var(--warm); }
+
+        .panel-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.68rem; letter-spacing: 0.15em;
+            text-transform: uppercase; color: var(--sage);
+            margin-bottom: 16px;
+        }
+
+        /* TEXT INPUT AREA */
+        .input-card {
+            background: white;
+            border: 1.5px solid var(--warm);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-card:focus-within {
+            border-color: var(--sage);
+            box-shadow: 0 0 0 3px rgba(74,124,89,0.1);
+        }
+
+        .input-header {
+            padding: 14px 18px 10px;
+            border-bottom: 1px solid var(--mist);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-header-icon { font-size: 1rem; }
+
+        .input-header-text {
+            font-size: 0.78rem;
+            color: #999;
+            font-style: italic;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 16px 18px;
+            border: none;
+            outline: none;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            color: var(--ink);
+            line-height: 1.7;
+            resize: none;
+            min-height: 140px;
+            background: white;
+        }
+
+        textarea::placeholder { color: #c5bdb0; }
+
+        .input-footer {
+            padding: 10px 18px;
+            border-top: 1px solid var(--mist);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .char-count {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.68rem;
+            color: #ccc;
+        }
+
+        .example-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .example-pill {
+            background: var(--mist);
+            border: 1px solid var(--warm);
+            color: var(--sage);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .example-pill:hover {
+            background: var(--forest);
+            color: var(--mint);
+            border-color: var(--forest);
+        }
+
+        /* EXTRACTED SYMPTOMS */
+        .extracted-section {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .extracted-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .extracted-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .ext-tag {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--forest);
+            color: var(--mint);
+            padding: 5px 10px 5px 12px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            animation: tagIn 0.2s ease;
+        }
+
+        .ext-tag-remove {
+            cursor: pointer;
+            color: var(--mint);
+            opacity: 0.6;
+            font-size: 1rem;
+            line-height: 1;
+            transition: opacity 0.15s;
+        }
+
+        .ext-tag-remove:hover { opacity: 1; color: #f87171; }
+
+        @keyframes tagIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to   { transform: scale(1);   opacity: 1; }
+        }
+
+        .interpretation-box {
+            background: rgba(74,124,89,0.06);
+            border: 1px solid rgba(74,124,89,0.2);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.82rem;
+            color: var(--sage);
+            margin-bottom: 16px;
+            line-height: 1.6;
+            display: none;
+        }
+
+        /* BUTTONS */
+        .btn-row { display: flex; gap: 10px; margin-top: 4px; }
+
+        .btn {
+            flex: 1;
+            padding: 15px 24px;
+            background: var(--forest);
+            color: var(--cream);
+            border: none; border-radius: 12px;
+            font-size: 0.92rem; font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            position: relative; overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, var(--moss), var(--forest));
+            opacity: 0; transition: opacity 0.2s;
+        }
+
+        .btn:hover::before { opacity: 1; }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(26,58,42,0.3); }
+        .btn:active { transform: translateY(0); }
+
+        .btn:disabled {
+            background: var(--warm); color: #bbb;
+            cursor: not-allowed; transform: none; box-shadow: none;
+        }
+
+        .btn:disabled::before { display: none; }
+        .btn span, .btn-icon { position: relative; z-index: 1; }
+
+        .btn-secondary {
+            flex: 0 0 auto;
+            padding: 15px 20px;
+            background: white;
+            color: var(--sage);
+            border: 1.5px solid var(--warm);
+        }
+
+        .btn-secondary::before { display: none; }
+        .btn-secondary:hover {
+            background: var(--mist);
+            border-color: var(--sage);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            color: var(--forest);
+        }
+
+        /* RIGHT PANEL */
+        .right-panel { padding: 40px 36px; background: white; }
+
+        .empty-state {
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            height: 100%; text-align: center; padding: 40px 20px;
+        }
+
+        .empty-icon {
+            width: 80px; height: 80px;
+            background: var(--mist); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; margin-bottom: 20px;
+            border: 2px dashed var(--warm);
+        }
+
+        .empty-state h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem; color: var(--ink); margin-bottom: 10px;
+        }
+
+        .empty-state p { font-size: 0.83rem; color: #999; line-height: 1.6; }
+
+        .steps { margin-top: 32px; text-align: left; width: 100%; }
+
+        .step {
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 12px 0; border-bottom: 1px solid var(--mist);
+        }
+
+        .step:last-child { border-bottom: none; }
+
+        .step-num {
+            width: 24px; height: 24px;
+            background: var(--forest); color: var(--gold);
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.72rem; font-weight: 700;
+            font-family: 'DM Mono', monospace; flex-shrink: 0;
+        }
+
+        .step-text { font-size: 0.82rem; color: #777; line-height: 1.5; padding-top: 3px; }
+
+        /* LOADING */
+        .loading-state {
+            display: none; flex-direction: column;
+            align-items: center; justify-content: center;
+            height: 100%; gap: 16px;
+        }
+
+        .spinner {
+            width: 48px; height: 48px;
+            border: 3px solid var(--warm);
+            border-top-color: var(--forest);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.78rem; color: var(--sage); letter-spacing: 0.05em;
+        }
+
+        .loading-sub { font-size: 0.75rem; color: #bbb; }
+
+        /* RESULT */
+        .result-state { display: none; flex-direction: column; }
+
+        .result-top {
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--warm);
+            margin-bottom: 24px;
+        }
+
+        .result-eyebrow {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 0.15em;
+            text-transform: uppercase; color: var(--sage); margin-bottom: 8px;
+        }
+
+        .result-disease {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.9rem; font-weight: 700; color: var(--ink);
+            line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 16px;
+        }
+
+        .risk-badge {
+            padding: 5px 14px; border-radius: 5px;
+            font-size: 0.75rem; font-weight: 700;
+            font-family: 'DM Mono', monospace;
+            letter-spacing: 0.05em; text-transform: uppercase;
+        }
+
+        .risk-Low    { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .risk-Medium { background: #fef9c3; color: #854d0e; border: 1px solid #fde68a; }
+        .risk-High   { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+        .confidence-section { margin: 16px 0 20px; }
+
+        .conf-header {
+            display: flex; justify-content: space-between;
+            font-size: 0.75rem; color: #999; margin-bottom: 8px;
+        }
+
+        .conf-value { font-family: 'DM Mono', monospace; font-weight: 600; color: var(--forest); }
+
+        .conf-track { height: 6px; background: var(--warm); border-radius: 3px; overflow: hidden; }
+
+        .conf-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--sage), var(--forest));
+            border-radius: 3px;
+            transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+            width: 0%;
+        }
+
+        .action-section {
+            background: var(--mist); border-radius: 10px;
+            padding: 16px; border-left: 3px solid var(--sage);
+            margin-bottom: 24px;
+        }
+
+        .action-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--sage); margin-bottom: 6px;
+        }
+
+        .action-text { font-size: 0.85rem; color: #444; line-height: 1.65; }
+
+        .symptoms-used {
+            background: var(--mist); border-radius: 10px;
+            padding: 14px 16px; margin-bottom: 24px;
+        }
+
+        .symptoms-used-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 0.1em;
+            text-transform: uppercase; color: #bbb; margin-bottom: 10px;
+        }
+
+        .symptoms-used-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        .used-tag {
+            background: white; border: 1px solid var(--warm);
+            color: #666; padding: 3px 10px;
+            border-radius: 20px; font-size: 0.72rem;
+        }
+
+        .alt-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 0.1em;
+            text-transform: uppercase; color: #bbb; margin-bottom: 12px;
+        }
+
+        .alt-item {
+            display: flex; align-items: center;
+            justify-content: space-between;
+            padding: 11px 0; border-bottom: 1px solid var(--mist);
+        }
+
+        .alt-item:last-child { border-bottom: none; }
+        .alt-name { font-size: 0.85rem; color: #555; }
+
+        .alt-bar-wrap { display: flex; align-items: center; gap: 10px; }
+
+        .alt-mini-bar { width: 80px; height: 4px; background: var(--warm); border-radius: 2px; overflow: hidden; }
+        .alt-mini-fill { height: 100%; background: var(--mint); border-radius: 2px; }
+        .alt-pct { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: #aaa; width: 36px; text-align: right; }
+
+        .try-again-btn {
+            width: 100%; margin-top: 24px;
+            padding: 12px;
+            background: transparent;
+            border: 1.5px solid var(--warm);
+            border-radius: 10px;
+            color: var(--sage);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .try-again-btn:hover { border-color: var(--sage); background: var(--mist); }
+
+        /* FOOTER */
+        footer {
+            background: var(--forest);
+            padding: 24px 48px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-top: 1px solid var(--moss);
+        }
+
+        footer p { font-size: 0.75rem; color: var(--mint); opacity: 0.6; }
+        .footer-right { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--mint); opacity: 0.4; }
+
+        .fade-in { animation: fadeIn 0.4s ease forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 860px) {
+            .main { grid-template-columns: 1fr; }
+            .hero, .left-panel { padding: 32px 24px; }
+            .hero-stats { gap: 24px; }
+            header { padding: 0 24px; }
+            footer { padding: 20px 24px; flex-direction: column; gap: 8px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-mark">🏥</div>
+        <div><div class="logo-text">Afya<span>Check</span></div></div>
+    </div>
+    <div class="header-right">
+        <div class="live-indicator"><div class="live-dot"></div>LIVE MODEL</div>
+        <div class="stat-pill">97.6% Accuracy</div>
+    </div>
+</header>
+
+<div class="hero">
+    <div class="hero-tag">🇰🇪 Built for Kenya</div>
+    <h1>Know what your<br><em>body is telling you</em></h1>
+    <p>Describe how you feel in your own words — our AI understands you and matches your symptoms to the most likely condition.</p>
+    <div class="hero-stats">
+        <div><div class="hero-stat-num">41</div><div class="hero-stat-label">Conditions detected</div></div>
+        <div><div class="hero-stat-num">132</div><div class="hero-stat-label">Symptoms analysed</div></div>
+        <div><div class="hero-stat-num">97.6%</div><div class="hero-stat-label">Model accuracy</div></div>
+    </div>
+</div>
+
+<div class="disclaimer">
+    ⚠️ <strong>Medical disclaimer:</strong> AfyaCheck is for informational purposes only. Always consult a qualified healthcare provider for proper diagnosis and treatment.
+</div>
+
+<div class="main">
+
+    <!-- LEFT: INPUT -->
+    <div class="left-panel">
+        <div class="panel-label">Step 01 — Describe how you feel</div>
+
+        <div class="input-card">
+            <div class="input-header">
+                <span class="input-header-icon">✍️</span>
+                <span class="input-header-text">Write naturally — don't worry about medical terms</span>
+            </div>
+            <textarea
+                id="symptomsText"
+                placeholder="e.g. I have been having a high fever since yesterday, my whole body aches and I feel very weak. I also have a bad headache and I keep shivering even when it's warm..."
+                oninput="onTextInput()"
+            ></textarea>
+            <div class="input-footer">
+                <div class="char-count" id="charCount">0 characters</div>
+                <div></div>
+            </div>
+        </div>
+
+        <!-- Example phrases -->
+        <div class="panel-label">Try an example</div>
+        <div class="example-pills" style="margin-bottom: 24px;">
+            <div class="example-pill" onclick="fillExample('I have fever, chills and my body is aching all over. I feel very weak and have no appetite.')">🤒 Malaria-like</div>
+            <div class="example-pill" onclick="fillExample('I have been vomiting and have diarrhoea. My stomach hurts a lot and I feel dehydrated.')">🤢 Stomach issue</div>
+            <div class="example-pill" onclick="fillExample('I have a runny nose, sore throat and I keep sneezing. My head is heavy and I feel tired.')">🤧 Cold/Flu</div>
+            <div class="example-pill" onclick="fillExample('I have chest pain and shortness of breath. My heart feels like it is beating too fast.')">💔 Chest pain</div>
+        </div>
+
+        <!-- Extracted symptoms -->
+        <div class="extracted-section" id="extractedSection">
+            <div class="extracted-header">
+                <div class="panel-label" style="margin-bottom:0">Detected symptoms</div>
+                <div class="symptom-count" id="extractedCount" style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--sage);"></div>
+            </div>
+            <div class="interpretation-box" id="interpretationBox"></div>
+            <div class="extracted-tags" id="extractedTags"></div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="btn-row">
+            <button class="btn" id="extractBtn" onclick="extractSymptoms()">
+                <span class="btn-icon">🤖</span>
+                <span>Analyse with AI</span>
+            </button>
+            <button class="btn btn-secondary" id="clearBtn" onclick="clearAll()" title="Clear">✕</button>
+        </div>
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div class="right-panel">
+
+        <div class="empty-state" id="emptyState">
+            <div class="empty-icon">🩺</div>
+            <h3>No diagnosis yet</h3>
+            <p>Describe your symptoms above in plain English and click Analyse with AI.</p>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">01</div>
+                    <div class="step-text">Type how you feel — use everyday language, no medical terms needed</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">02</div>
+                    <div class="step-text">Our AI reads your description and identifies the relevant symptoms</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">03</div>
+                    <div class="step-text">The ML model diagnoses the most likely condition and tells you what to do</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading-state" id="loadingState">
+            <div class="spinner"></div>
+            <div class="loading-text" id="loadingText">Reading your symptoms...</div>
+            <div class="loading-sub" id="loadingSub">AI is analysing your description</div>
+        </div>
+
+        <div class="result-state" id="resultState">
+            <div class="result-top">
+                <div class="result-eyebrow">Most likely diagnosis</div>
+                <div class="result-disease" id="diseaseName">—</div>
+                <div class="risk-badge" id="riskBadge">—</div>
+                <div class="confidence-section">
+                    <div class="conf-header">
+                        <span>Model confidence</span>
+                        <span class="conf-value" id="confText">—</span>
+                    </div>
+                    <div class="conf-track"><div class="conf-fill" id="confFill"></div></div>
+                </div>
+            </div>
+
+            <div class="action-section">
+                <div class="action-label">Recommended action</div>
+                <div class="action-text" id="actionText">—</div>
+            </div>
+
+            <div class="symptoms-used">
+                <div class="symptoms-used-label">Symptoms detected</div>
+                <div class="symptoms-used-tags" id="symptomsUsedTags"></div>
+            </div>
+
+            <div class="alt-label">Other possible conditions</div>
+            <div id="altList"></div>
+
+            <button class="try-again-btn" onclick="clearAll()">↩ Check different symptoms</button>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    <p>AfyaCheck — AI-powered health screening for Kenya. Not a substitute for professional medical care.</p>
+    <div class="footer-right">MODEL v1.0 · RF-200 · CLAUDE AI · 97.6% ACC</div>
+</footer>
+
+<script>
+    let extractedSymptoms = [];
+
+    function onTextInput() {
+        const text = document.getElementById("symptomsText").value;
+        document.getElementById("charCount").textContent = text.length + " characters";
+    }
+
+    function fillExample(text) {
+        document.getElementById("symptomsText").value = text;
+        onTextInput();
+    }
+
+    function clearAll() {
+        document.getElementById("symptomsText").value = "";
+        document.getElementById("charCount").textContent = "0 characters";
+        extractedSymptoms = [];
+
+        document.getElementById("extractedSection").style.display   = "none";
+        document.getElementById("interpretationBox").style.display  = "none";
+        document.getElementById("emptyState").style.display         = "flex";
+        document.getElementById("loadingState").style.display       = "none";
+        document.getElementById("resultState").style.display        = "none";
+    }
+
+    function renderExtractedTags() {
+        const container = document.getElementById("extractedTags");
+        container.innerHTML = extractedSymptoms.map((s, i) =>
+            `<div class="ext-tag">
+                ${s.replace(/_/g, ' ')}
+                <span class="ext-tag-remove" onclick="removeExtracted(${i})">×</span>
+            </div>`
+        ).join("");
+        document.getElementById("extractedCount").textContent = extractedSymptoms.length + " detected";
+    }
+
+    function removeExtracted(idx) {
+        extractedSymptoms.splice(idx, 1);
+        renderExtractedTags();
+    }
+
+    async function extractSymptoms() {
+        const text = document.getElementById("symptomsText").value.trim();
+        if (!text) return;
+
+        // Show loading
+        document.getElementById("emptyState").style.display   = "none";
+        document.getElementById("resultState").style.display  = "none";
+        document.getElementById("loadingState").style.display = "flex";
+        document.getElementById("loadingText").textContent    = "Reading your symptoms...";
+        document.getElementById("loadingSub").textContent     = "AI is analysing your description";
+        document.getElementById("extractBtn").disabled        = true;
+
+        try {
+            // Step 1: Extract symptoms
+            const extractRes  = await fetch("/extract_symptoms", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text })
+            });
+            const extractData = await extractRes.json();
+
+            if (extractData.error || extractData.matched_symptoms.length === 0) {
+                document.getElementById("loadingState").style.display = "none";
+                document.getElementById("emptyState").style.display   = "flex";
+                alert("Could not detect any recognisable symptoms. Please describe in more detail.");
+                document.getElementById("extractBtn").disabled = false;
+                return;
+            }
+
+            extractedSymptoms = extractData.matched_symptoms;
+
+            // Show extracted symptoms
+            document.getElementById("extractedSection").style.display  = "block";
+            document.getElementById("interpretationBox").style.display = "block";
+            document.getElementById("interpretationBox").textContent   = "🤖 " + extractData.interpretation;
+            renderExtractedTags();
+
+            // Step 2: Predict
+            document.getElementById("loadingText").textContent  = "Running diagnosis...";
+            document.getElementById("loadingSub").textContent   = "ML model is predicting condition";
+
+            const predictRes  = await fetch("/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ symptoms: extractedSymptoms })
+            });
+            const data = await predictRes.json();
+
+            // Populate results
+            document.getElementById("diseaseName").textContent = data.disease;
+            document.getElementById("confText").textContent    = data.confidence + "%";
+            document.getElementById("actionText").textContent  = data.action;
+
+            const badge       = document.getElementById("riskBadge");
+            badge.textContent = data.risk + " Risk";
+            badge.className   = "risk-badge risk-" + data.risk;
+
+            // Symptoms used
+            document.getElementById("symptomsUsedTags").innerHTML =
+                data.symptoms_used.map(s =>
+                    `<span class="used-tag">${s.replace(/_/g, ' ')}</span>`
+                ).join("");
+
+            // Alternatives
+            document.getElementById("altList").innerHTML =
+                data.alternatives.slice(1).map(a =>
+                    `<div class="alt-item">
+                        <span class="alt-name">${a.disease}</span>
+                        <div class="alt-bar-wrap">
+                            <div class="alt-mini-bar">
+                                <div class="alt-mini-fill" style="width:${a.confidence}%"></div>
+                            </div>
+                            <span class="alt-pct">${a.confidence}%</span>
+                        </div>
+                    </div>`
+                ).join("");
+
+            document.getElementById("loadingState").style.display = "none";
+            document.getElementById("resultState").style.display  = "flex";
+            document.getElementById("resultState").classList.add("fade-in");
+
+            setTimeout(() => {
+                document.getElementById("confFill").style.width = data.confidence + "%";
+            }, 100);
+
+        } catch (err) {
+            console.error(err);
+            document.getElementById("loadingState").style.display = "none";
+            document.getElementById("emptyState").style.display   = "flex";
+            alert("Something went wrong. Please try again.");
+        }
+
+        document.getElementById("extractBtn").disabled = false;
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Secrets
+.env
+
+# Data
+data/
+model/
+
+# Python
+__pycache__/
+*.pyc
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+desktop.ini
